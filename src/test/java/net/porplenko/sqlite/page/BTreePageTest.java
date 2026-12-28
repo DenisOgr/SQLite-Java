@@ -262,7 +262,7 @@ class BTreePageTest {
         assertThatThrownBy(() -> page.getCell(0))
             .isInstanceOf(UnsupportedOperationException.class)
             .hasMessageContaining(
-                "The page type is not lead table. Current implementation can work only with  lead table page type.");
+                "The page type is not leaf table. Current implementation can work only with leaf table page type.");
     }
 
     @Test
