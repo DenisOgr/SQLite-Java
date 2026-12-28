@@ -16,7 +16,7 @@ public class Cursor implements Iterator<Row> {
         page = new BTreePage(pager.readPage(rootPage), rootPage, databaseHeader);
         if (page.getHeader().type() != BTreePageType.LEAF_TABLE) {
             throw new UnsupportedOperationException(
-                "The page type is not lead table. Current implementation can work only with  lead table page type.");
+                "The page type is not leaf table. Current implementation can work only with  leaf table page type.");
         }
     }
 

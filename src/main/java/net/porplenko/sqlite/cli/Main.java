@@ -7,6 +7,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import net.porplenko.sqlite.io.FilePager;
 import net.porplenko.sqlite.io.Pager;
+import net.porplenko.sqlite.query.Query;
+import net.porplenko.sqlite.query.QueryService;
 import net.porplenko.sqlite.schema.Schema;
 import net.porplenko.sqlite.schema.SchemaEntry;
 
@@ -23,18 +25,26 @@ public final class Main {
         }
         try {
             try (Pager pager = FilePager.open(Path.of(args[0]))) {
-                switch (args[1]) {
-                    case ".tables" -> {
-                        Schema schema = new Schema(pager);
-                        Arrays.stream(schema.getSchemas())
-                            .filter(SchemaEntry::isTableOrView)
-                            .filter(entry -> !entry.name().startsWith("sqlite_"))
-                            .sorted(Comparator.comparing(SchemaEntry::name))
-                            .forEach(entry -> System.out.println(entry.name()));
+                String normalizedArg = args[1].strip();
+                if (normalizedArg.startsWith(".")) {
+                    switch (normalizedArg) {
+                        case ".tables" -> {
+                            Schema schema = new Schema(pager);
+                            Arrays.stream(schema.getSchemas())
+                                .filter(SchemaEntry::isTableOrView)
+                                .filter(entry -> !entry.name().startsWith("sqlite_"))
+                                .sorted(Comparator.comparing(SchemaEntry::name))
+                                .forEach(entry -> System.out.println(entry.name()));
+                        }
+                        default -> throw new UnsupportedOperationException("Invalid command: %s".formatted(args[1]));
                     }
-                    default -> throw new UnsupportedOperationException("Invalid command: %s".formatted(args[1]));
+                } else {
+                    Query query = Query.parse(normalizedArg);
+                    QueryService queryService = new QueryService(pager);
+                    switch (query) {
+                        case Query.SelectCountQuery q -> System.out.println(queryService.selectCount(q));
+                    }
                 }
-
             }
         } catch (NoSuchFileException e) {
             System.err.printf("No file: %s%n", e.getMessage());

@@ -88,6 +88,6 @@ class CursorTest {
     void iterateOverNonSupportedPageType() {
         assertThatThrownBy(() -> new Cursor(pager, 2L, databaseHeader))
             .isInstanceOf(UnsupportedOperationException.class)
-            .hasMessageContaining("The page type is not lead table");
+            .hasMessageContaining("The page type is not leaf table");
     }
 }
